@@ -19,13 +19,54 @@ button{font:inherit}
 /* Sign-in */
 .sitefoot{text-align:center;font-size:12px;color:var(--m);padding:14px 16px}
 .sitefoot a{color:var(--ot);font-weight:600}
-.signin{min-height:calc(100vh - 48px);display:grid;place-items:center;padding:24px}
-.signin .box{background:#fff;border:2px solid var(--ink);border-radius:24px;padding:36px;max-width:420px;width:100%;box-shadow:8px 8px 0 var(--v)}
-.signin h1{font-size:44px;margin:0 0 10px;font-weight:800;letter-spacing:-.02em;display:inline-block;background:linear-gradient(transparent 58%,var(--y) 58%);padding:0 4px}
-.signin p{color:var(--m);margin:0 0 22px}
-.signin label{display:block;font-weight:600;margin-bottom:6px}
-.signin input{width:100%;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;font:inherit;font-size:16px}
+/* Public home page (signed out) */
+.lp{max-width:1180px;margin:0 auto;padding:0 24px}
+.lp-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.lp-logo{font-weight:800;font-size:24px;letter-spacing:-.01em;text-decoration:none}
+.lp-logo span{background:var(--y);border:2px solid var(--ink);border-radius:10px;padding:2px 8px;margin-left:4px;font-size:18px}
+.lp-links{display:flex;align-items:center;gap:22px}
+.lp-links a{font-weight:600;text-decoration:none;font-size:15px}
+.lp-links a:not(.btn):hover{text-decoration:underline;text-decoration-thickness:2px}
+.lp-hero{display:grid;grid-template-columns:1.25fr .9fr;gap:40px;align-items:start;padding:34px 0 46px}
+.lp-kicker{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:4px 12px;font-weight:700;font-size:13px;box-shadow:2px 2px 0 var(--ink);margin-bottom:18px}
+.lp-hero h1{font-size:clamp(38px,5.4vw,66px);line-height:1;margin:0 0 18px;font-weight:800;letter-spacing:-.03em}
+.lp-hero h1 em{font-style:normal;background:linear-gradient(transparent 60%,var(--y) 60%);padding:0 4px}
+.lp-lede{font-size:19px;max-width:620px;margin:0 0 22px}
+.lp-facts{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.lp-facts li{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;font-size:14px;box-shadow:2px 2px 0 var(--ink)}
+.lp-facts b{display:block;font-size:22px;line-height:1.1}
+.lp-facts li:nth-child(1){background:var(--o2)}.lp-facts li:nth-child(2){background:var(--v2)}.lp-facts li:nth-child(3){background:var(--g2)}.lp-facts li:nth-child(4){background:var(--pk2)}
+.signin.box,.lp .box{background:#fff;border:2px solid var(--ink);border-radius:24px;padding:28px;box-shadow:8px 8px 0 var(--v);position:sticky;top:20px}
+.lp .box h2{font-size:28px;margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+.lp .box p{color:var(--m);margin:0 0 18px}
+.lp .box label{display:block;font-weight:600;margin-bottom:6px}
+.lp .box input{width:100%;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;font:inherit;font-size:16px}
+.lp .box .small{font-size:13px;margin:14px 0 0}
 .signin .msg{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--y2);border:1.5px solid var(--ink)}
+.lp-sec{padding:40px 0}
+.lp-sec>h2{font-size:clamp(28px,3.6vw,40px);margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.lp-sec>.sub{color:var(--m);font-size:17px;margin:0 0 24px;max-width:720px}
+.lp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lp-cards .card h3{margin:0 0 8px;font-size:19px}
+.lp-cards .card p{margin:0}
+.lp-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:st}
+.lp-step{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:18px;box-shadow:var(--sh);position:relative}
+.lp-step .when{display:inline-block;font-size:12px;font-weight:700;border:1.5px solid var(--ink);border-radius:20px;padding:2px 10px;margin-bottom:10px}
+.lp-step:nth-child(1) .when{background:var(--y)}.lp-step:nth-child(2) .when{background:var(--o2)}.lp-step:nth-child(3) .when{background:var(--v2)}.lp-step:nth-child(4) .when{background:var(--pk)}
+.lp-step h3{margin:0 0 8px;font-size:19px}
+.lp-step ul{margin:0;padding-left:18px;font-size:15px}
+.lp-step li{margin:3px 0}
+.lp-day{margin-top:20px;background:var(--ink);color:#fff;border-radius:20px;padding:18px 22px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.lp-day b{color:var(--y)}
+.lp-logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.lp-logos a,.lp-logos div{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-decoration:none;min-height:140px;text-align:center;font-size:13px;font-weight:600;box-shadow:3px 3px 0 var(--ink)}
+.lp-logos a:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.lp-logos img{max-width:100%;max-height:64px;object-fit:contain}
+.lp-join{background:var(--y);border:2px solid var(--ink);border-radius:24px;padding:26px 28px;box-shadow:var(--sh);display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+.lp-join h2{margin:0 0 6px;font-size:26px}
+.lp-join p{margin:0}
+@media(max-width:980px){.lp-hero{grid-template-columns:1fr;gap:28px}.lp .box{position:static}.lp-steps{grid-template-columns:1fr 1fr}.lp-cards{grid-template-columns:1fr}}
+@media(max-width:620px){.lp{padding:0 16px}.lp-links a:not(.btn){display:none}.lp-steps{grid-template-columns:1fr}.lp-join{grid-template-columns:1fr}.lp-hero{padding-top:18px}.lp-lede{font-size:17px}}
 .btn{display:inline-block;background:var(--o);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
 .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
 .btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
@@ -167,18 +208,75 @@ dialog.ppd h3{margin:16px 0 4px;font-size:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head>
 <body>
-<div class="loading" id="loading">Loading your dashboard…</div>
+<div class="loading" id="loading">Loading…</div>
 
-<section class="signin" id="signin" hidden>
- <form class="box" id="signinForm">
-  <h1>SECIP 2027</h1>
-  <p>Sign in with the email address your university registered for you.</p>
-  <label for="email">Email address</label>
-  <input id="email" type="email" autocomplete="email" required placeholder="you@university.edu">
-  <button class="btn wide" type="submit">Email me a sign-in link</button>
-  <div class="msg" id="signinMsg" role="status" hidden></div>
- </form>
-</section>
+<div class="signin lp" id="signin" hidden>
+ <header class="lp-top">
+  <a class="lp-logo" href="/">SECIP<span>2027</span></a>
+  <div class="lp-links">
+   <a href="#about">About</a><a href="#how">How it works</a><a href="#partners">Partners</a>
+   <a class="btn" href="#signinForm" id="signinTop">Sign in</a>
+  </div>
+ </header>
+
+ <section class="lp-hero" aria-labelledby="lpTitle">
+  <div>
+   <span class="lp-kicker">Social Entrepreneurship Challenge in the Indo-Pacific</span>
+   <h1 id="lpTitle">Two weeks. One international team. <em>A real problem to solve.</em></h1>
+   <p class="lp-lede">SECIP is a live, online programme where university students from across the Indo-Pacific team up to tackle a challenge linked to the UN Sustainable Development Goals, design a social innovation, and pitch it to an expert panel.</p>
+   <ul class="lp-facts" id="lpFacts">
+    <li><b>11–22 Jan</b>2027</li>
+    <li><b>10</b>live days on Zoom</li>
+    <li><b id="lpUnis">6</b>partner universities</li>
+    <li><b id="lpCountries">5</b>countries</li>
+   </ul>
+  </div>
+  <form class="box" id="signinForm" aria-labelledby="signinTitle">
+   <h2 id="signinTitle">Sign in</h2>
+   <p>For SECIP 2027 students and steering committee members. Use the email address your university registered for you.</p>
+   <label for="email">Email address</label>
+   <input id="email" type="email" autocomplete="email" required placeholder="you@university.edu">
+   <button class="btn wide" type="submit">Email me a sign-in link</button>
+   <div class="msg" id="signinMsg" role="status" hidden></div>
+   <p class="small">No password needed: we email you a link that signs you in.</p>
+  </form>
+ </section>
+
+ <section class="lp-sec" id="about">
+  <h2>What is SECIP?</h2>
+  <p class="sub">An intensive, hands-on introduction to social entrepreneurship, innovation and design, run online by partner universities with Maker's Asylum.</p>
+  <div class="lp-cards">
+   <div class="card"><h2>Learn by doing</h2><p>Use human-centred design to understand a real problem, frame it sharply, and test ideas quickly with paper prototypes and peer feedback.</p></div>
+   <div class="card"><h2>Work across borders</h2><p>Each student joins an international, interdisciplinary team before the programme starts and works with them every day, live on Zoom.</p></div>
+   <div class="card"><h2>Pitch for real feedback</h2><p>Mentors and alumni support each team. On the final day, teams pitch their idea to an advisory panel at the Open House.</p></div>
+  </div>
+ </section>
+
+ <section class="lp-sec" id="how">
+  <h2>How it works</h2>
+  <p class="sub">A short preparation phase, then two weeks of live sessions, team work and mentoring.</p>
+  <div class="lp-steps">
+   <div class="lp-step"><span class="when">Before 11 Jan</span><h3>Get ready</h3><ul><li>Online lessons on social entrepreneurship, innovation and design</li><li>A first post on the class forum</li><li>Meet your team</li></ul></div>
+   <div class="lp-step"><span class="when">Week 1 · 11–15 Jan</span><h3>Discover and ideate</h3><ul><li>Team building and a communication charter</li><li>Human-centred design, problem framing and user research</li><li>Brainstorming, paper prototypes, Skill Bazaar</li></ul></div>
+   <div class="lp-step"><span class="when">Week 2 · 18–21 Jan</span><h3>Build with mentors</h3><ul><li>Sessions with expert and alumni mentors</li><li>Impact modelling</li><li>Learning how to pitch, then practising with peers</li></ul></div>
+   <div class="lp-step"><span class="when">22 Jan</span><h3>Open House</h3><ul><li>Teams pitch to an advisory panel</li><li>Talks from advisors</li><li>Closing ceremony</li></ul></div>
+  </div>
+  <div class="lp-day"><span><b>Every weekday:</b> live on Zoom, <span id="lpTime">9:00 am – 12:30 pm IST</span></span><span>Expert panels on SDG challenges in the Indo-Pacific and on making purpose sustainable</span></div>
+ </section>
+
+ <section class="lp-sec" id="partners">
+  <h2>Partners</h2>
+  <p class="sub">SECIP 2027 brings together universities across the Indo-Pacific, with Maker's Asylum delivering the programme.</p>
+  <div class="lp-logos" id="lpLogos"></div>
+ </section>
+
+ <section class="lp-sec">
+  <div class="lp-join">
+   <div><h2>Taking part in SECIP 2027?</h2><p>Places are offered through the partner universities. Once your university has registered you, sign in to see your team, schedule, mentors and assessments.</p></div>
+   <a class="btn" href="#signinForm" id="signinBottom">Sign in</a>
+  </div>
+ </section>
+</div>
 
 <div class="app" id="app" hidden>
  <nav id="nav" aria-label="Dashboard sections"></nav>
@@ -242,6 +340,34 @@ $('#signinForm').addEventListener('submit', async e => {
   btn.disabled = false; btn.textContent = 'Email me a sign-in link';
 });
 
+// ---------- public home page (signed out) ----------
+function landing() {
+  document.title = 'SECIP 2027 · Social Entrepreneurship Challenge in the Indo-Pacific';
+  // "Sign in" buttons jump to the form and put the cursor in the email box.
+  for (const id of ['#signinTop', '#signinBottom']) $(id).addEventListener('click', e => {
+    e.preventDefault(); $('#signinForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#email').focus({ preventScroll: true });
+  });
+  // Daily session time (9:00 am to 12:30 pm IST) in the visitor's own time zone too.
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (tz && tz !== 'Asia/Kolkata' && tz !== 'Asia/Calcutta') {
+    const t = d => new Date(d).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' });
+    $('#lpTime').textContent = `9:00 am – 12:30 pm IST (${t('2027-01-11T03:30:00Z')} – ${t('2027-01-11T07:00:00Z')} your time)`;
+  }
+  // Partner logos and counts come from Airtable through a cached public endpoint.
+  fetch('/api/public').then(r => r.ok ? r.json() : null).catch(() => null).then(P => {
+    if (!P) { $('#partners').hidden = true; return; }
+    if (P.universities.length) {
+      $('#lpUnis').textContent = P.universities.length;
+      $('#lpCountries').textContent = new Set(P.universities.map(u => u.country.trim().toLowerCase()).filter(Boolean)).size;
+    }
+    const logo = p => p.logo ? `<img src="${safeUrl(p.logo)}" alt="" loading="lazy">` : '';
+    $('#lpLogos').innerHTML = P.partners.map(p => p.url
+      ? `<a href="${safeUrl(p.url)}" target="_blank" rel="noopener">${logo(p)}<span>${h(p.name)}</span></a>`
+      : `<div>${logo(p)}<span>${h(p.name)}</span></div>`).join('');
+    if (!P.partners.length) $('#partners').hidden = true;
+  });
+}
+
 async function boot() {
   let r;
   // If the server is busy (everyone arriving at once), wait a moment and try again before giving up.
@@ -253,7 +379,8 @@ async function boot() {
   $('#loading').hidden = true;
   if (!r || r.status === 401) {
     $('#signin').hidden = false;
-    if (params.get('signin') === 'expired') { const m = $('#signinMsg'); m.hidden = false; m.textContent = 'That sign-in link has expired or was already replaced. Enter your email to get a new one.'; }
+    landing();
+    if (params.get('signin') === 'expired') { const m = $('#signinMsg'); m.hidden = false; m.textContent = 'That sign-in link has expired or was already replaced. Enter your email to get a new one.'; $('#signinForm').scrollIntoView({ block: 'center' }); }
     history.replaceState(null, '', '/');
     return;
   }
