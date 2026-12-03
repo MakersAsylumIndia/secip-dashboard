@@ -29,8 +29,9 @@ button{font:inherit}
 .lp-links a:not(.btn):hover{text-decoration:underline;text-decoration-thickness:2px}
 .lp-hero{display:grid;grid-template-columns:1.25fr .9fr;gap:40px;align-items:start;padding:34px 0 46px}
 .lp-kicker{display:inline-block;background:#fff;border:2px solid var(--ink);border-radius:24px;padding:7px 18px;font-weight:700;font-size:clamp(15px,1.4vw,18px);line-height:1.3;box-shadow:3px 3px 0 var(--ink);margin-bottom:20px}
-.lp-hero h1{font-size:clamp(38px,5.4vw,66px);line-height:1;margin:0 0 18px;font-weight:800;letter-spacing:-.03em}
-.lp-hero h1 em{font-style:normal;background:linear-gradient(transparent 60%,var(--y) 60%);padding:0 4px}
+.lp-hero h1{font-size:clamp(32px,4.4vw,56px);line-height:1.08;margin:0 0 18px;font-weight:800;letter-spacing:-.03em}
+.lp-hero h1>span,.lp-hero h1>em{display:block;width:fit-content}
+.lp-hero h1 em{font-style:normal;background:linear-gradient(transparent 60%,var(--y) 60%);padding:0 4px;margin-left:-4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .lp-lede{font-size:19px;max-width:620px;margin:0 0 22px}
 .lp-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0;padding:0;list-style:none;max-width:640px}
 .lp-facts li{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;font-size:14px;box-shadow:2px 2px 0 var(--ink)}
@@ -60,7 +61,7 @@ button{font:inherit}
 .lp-next{margin:16px 0 0;font-size:15px;color:var(--m)}
 .lp-next b{color:var(--ink)}
 @media(max-width:980px){.lp-hero{grid-template-columns:1fr;gap:28px}.lp .box{position:static}.lp-cards{grid-template-columns:1fr 1fr}}
-@media(max-width:620px){.lp-facts{grid-template-columns:1fr 1fr}.lp{padding:0 16px}.lp-links a:not(.btn){display:none}.lp-cards{grid-template-columns:1fr}.lp-hero{padding-top:18px}.lp-lede{font-size:17px}}
+@media(max-width:620px){.lp-hero h1{font-size:7.4vw}.lp-facts{grid-template-columns:1fr 1fr}.lp{padding:0 16px}.lp-links a:not(.btn){display:none}.lp-cards{grid-template-columns:1fr}.lp-hero{padding-top:18px}.lp-lede{font-size:17px}}
 .btn{display:inline-block;background:var(--o);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
 .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
 .btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
@@ -216,7 +217,7 @@ dialog.ppd h3{margin:16px 0 4px;font-size:15px}
  <section class="lp-hero" aria-labelledby="lpTitle">
   <div>
    <span class="lp-kicker">Social Entrepreneurship Challenge in the Indo-Pacific</span>
-   <h1 id="lpTitle">Two weeks. One international team. <em>A real problem to solve.</em></h1>
+   <h1 id="lpTitle"><span>Two weeks.</span> <span>One international team.</span> <em>A real problem to solve.</em></h1>
    <p class="lp-lede">In the Social Entrepreneurship Challenge in the Indo-Pacific (SECIP) <b>YOU</b> will become a social entrepreneur. Work in an interdisciplinary and international team to tackle, hands-on, some of our region’s most pressing sustainable development issues for university credit.</p>
    <!-- Impact totals across the 12 cohorts from Jan 2021 to July 2026 (1,722 students, 329 team projects at
         the Open Houses), counted in each cohort's Airtable base in Dec 2026. Update after each cohort. -->
