@@ -14,9 +14,8 @@ exports.handler = async event => {
     const T = (await snapshot(event)).value;
     const body = {
       partners: (T.Partners || []).filter(p => p.Name).map(p => ({ name: p.Name, logo: photo(p.Logo), url: p.Website || '' })),
-      // Universities still marked Pending are left out of the counts until they confirm.
-      universities: (T.Universities || []).filter(u => u.Name && String(u.Participation || '').toLowerCase() !== 'pending')
-        .map(u => ({ name: u.Name, country: u.Country || '' })),
+      // Every university in the table counts, including ones still marked Pending.
+      universities: (T.Universities || []).filter(u => u.Name).map(u => ({ name: u.Name, country: u.Country || '' })),
     };
     return json(200, body, {
       'Cache-Control': 'public, max-age=300',

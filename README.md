@@ -33,7 +33,9 @@ Sign-in links last 15 minutes. Sessions last 14 days. **Sign out** is in the sid
 
 | Site section | Airtable table |
 |---|---|
-| Public home page (signed out): partner logos, university and country counts | Partners; Universities (rows marked *Pending* are left out of the counts). The programme description, dates and daily times are written in `public/index.html` |
+| Public home page (signed out): partner logos, university and country counts | Partners; Universities (every row counts, including *Pending* ones) |
+| Past projects section (public home page) | Open House Submission in each past cohort base, through `/api/showcase` (project name, cohort, SDGs, short problem and idea; no names or photos) |
+| Impact numbers (editions, students, projects) and the programme description, dates and daily times | Written in `public/index.html`: update the impact numbers after each cohort |
 | Morning brief, to-dos, timeline, agenda | Agenda (Students to-do / Steering Committee to-do) |
 | Important links | Important Links (shown by the *Order* number, lowest first; links with no Order come last, A to Z) |
 | Community map | Universities (latitude/longitude) + Students |
