@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Maker's Asylum Foundation
-const { sign, escapeHtml, json } = require('../../lib/util');
+const { sign, escapeHtml, json, siteUrl } = require('../../lib/util');
 const { snapshot, allowLink } = require('../../lib/store');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -28,7 +28,7 @@ exports.handler = async event => {
     if (!(await allowLink(event, email))) { console.warn('Sign-in link limit reached for one address'); return done; }
 
     const first = ((who.sc || who.student).Name || '').split(' ')[0] || 'there';
-    const link = `${process.env.SITE_URL}/api/verify?token=${sign({ email, role, t: 'link' }, 15 * 60)}`;
+    const link = `${siteUrl(event)}/api/verify?token=${sign({ email, role, t: 'link' }, 15 * 60)}`;
 
     const send = () => fetch('https://api.resend.com/emails', {
       method: 'POST',

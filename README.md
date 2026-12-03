@@ -83,6 +83,18 @@ Each task in **SC Tasks** has a **Done by** field listing the universities (and 
 
 This needs the Airtable token to have the `data.records:write` scope. With a read-only token the dashboard still works; a tick is then kept only on the device where it was made, and the dashboard says so.
 
+## Saving Netlify credits
+
+Each **production deploy** (every commit that reaches `main`) uses 15 Netlify credits. Branch deploys and pull-request previews are free, and people using the site cost very little. So:
+
+* **Make changes on the `staging` branch, not on `main`.** In GitHub's editor choose *Commit directly to the `staging` branch*. Netlify builds a free preview at `https://staging--<site>.netlify.app`. Sign-in works there: links requested on a preview open the preview.
+* **Go live in batches.** When a set of changes looks right on staging, open a pull request from `staging` to `main` and merge it once. That is one production deploy instead of one per edit.
+* **Docs-only commits don't deploy.** `netlify.toml` skips the build when a commit changes nothing under `public/`, `netlify/`, `lib/`, `netlify.toml` or `package.json` (for example, README edits).
+* Previews read and write the same Airtable base as the live site (ticks, quiz attempts), but keep their own cached copy, so code being tested there never affects the live site's cache.
+* Content changes in Airtable never need a deploy.
+
+One-time Netlify setting: *Project configuration > Build & deploy > Continuous deployment > Branches and deploy contexts > Branch deploys*: *Let me add individual branches*, and add `staging`.
+
 ## Speed and Airtable limits
 
 Airtable allows 5 requests a second per base, and a whole cohort opening the dashboard at the same minute would go past that. So the site reads the tables once, keeps that snapshot for a minute in [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/) (private storage that comes with the site, nothing to set up), and serves everyone from it. An edit in Airtable therefore takes a minute or two to show. Past projects are kept for an hour.

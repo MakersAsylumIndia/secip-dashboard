@@ -1,6 +1,10 @@
 [build]
   publish = "public"
   functions = "netlify/functions"
+  # Each production deploy costs 15 Netlify credits. Skip the build (no deploy, no credits) when a
+  # commit only changes files the site doesn't use, such as README.md. Exit code 0 means "skip".
+  # The first build of a branch has no previous commit to compare with, so it always builds.
+  ignore = "[ -n \"$CACHED_COMMIT_REF\" ] && git diff --quiet \"$CACHED_COMMIT_REF\" \"$COMMIT_REF\" -- public netlify lib netlify.toml package.json package-lock.json"
 
 [functions]
   node_bundler = "esbuild"
