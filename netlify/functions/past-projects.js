@@ -100,14 +100,11 @@ async function loadAll(prev) {
   return { value: { projects: list.flatMap(([base]) => byBase[base].data), byBase }, ttl: loaded.includes(null) ? RETRY_MS : HOUR };
 }
 
-// The same cached list, for the public home page (see showcase.js).
-const pastProjects = event => shared(event, 'past-projects', { maxAge: HOUR, staleAge: KEEP_MS, load: loadAll });
-
 exports.handler = async event => {
   const s = verify(readCookie(event.headers));
   if (!s || s.t !== 'session') return json(401, { error: 'signed-out' });
   try {
-    const { value } = await pastProjects(event);
+    const { value } = await shared(event, 'past-projects', { maxAge: HOUR, staleAge: KEEP_MS, load: loadAll });
     // The browser may reuse the list for 10 minutes, so moving between pages doesn't call this again.
     return json(200, { projects: value.projects }, { 'Cache-Control': 'private, max-age=600' });
   } catch (err) {
@@ -115,5 +112,3 @@ exports.handler = async event => {
     return json(200, { projects: [] }); // not cached by the browser, so the next visit tries again
   }
 };
-
-exports.pastProjects = pastProjects;
