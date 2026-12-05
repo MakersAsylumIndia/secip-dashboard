@@ -97,6 +97,16 @@ Each **production deploy** (every commit that reaches `main`) uses 15 Netlify cr
 
 One-time Netlify setting: *Project configuration > Build & deploy > Continuous deployment > Branches and deploy contexts > Branch deploys*: *Let me add individual branches*, and add `staging`.
 
+## Link preview picture
+
+When someone shares secip.org on WhatsApp, LinkedIn or Slack, the picture shown is `public/share.png` (1200 × 630). Its source is `design/share-image.html`. To change it (for example, new impact numbers after a cohort), edit that file and run, on a Mac with Chrome:
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --virtual-time-budget=5000 --screenshot="$PWD/public/share.png" "file://$PWD/design/share-image.html"
+```
+
+The title and description in the preview come from the `og:` tags at the top of `public/index.html`. WhatsApp keeps old previews for a while, so a changed picture can take days to show in chats where the link was shared before.
+
 ## Speed and Airtable limits
 
 Airtable allows 5 requests a second per base, and a whole cohort opening the dashboard at the same minute would go past that. So the site reads the tables once, keeps that snapshot for a minute in [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/) (private storage that comes with the site, nothing to set up), and serves everyone from it. An edit in Airtable therefore takes a minute or two to show. Past projects are kept for an hour.
