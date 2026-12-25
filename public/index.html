@@ -491,7 +491,7 @@ function buildMap(D, el) {
       .addTo(pins).bindPopup(`<b>${h(u.name)}</b><br>${n} student${n === 1 ? '' : 's'}`); });
   setTimeout(() => map.invalidateSize(), 60);
 }
-const mapStats = D => { const c = new Set(D.universities.map(u => u.country).filter(Boolean)); return `<div class="stats"><div class="stat"><b>${D.students.length}</b>Students</div><div class="stat"><b>${c.size}</b>Countries</div><div class="stat"><b>${D.universities.length}</b>Universities</div></div>`; };
+const mapStats = D => { const c = new Set(D.students.map(s => s.nat).filter(Boolean)); return `<div class="stats"><div class="stat"><b>${D.students.length}</b>Students</div><div class="stat"><b>${c.size}</b>${c.size === 1 ? 'Nationality' : 'Nationalities'}</div><div class="stat"><b>${D.universities.length}</b>Universities</div></div>`; };
 
 // ---------- navigation ----------
 // Committee members can look at the student dashboard and come back. The choice is remembered on this device.
