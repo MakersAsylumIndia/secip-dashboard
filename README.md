@@ -37,7 +37,7 @@ Sign-in links last 15 minutes. Sessions last 14 days. **Sign out** is in the sid
 | Impact numbers (editions, students, projects) and the programme description, dates and daily times | Written in `public/index.html`: update the impact numbers after each cohort |
 | Morning brief, to-dos, timeline, agenda | Agenda (Students to-do / Steering Committee to-do) |
 | Important links | Important Links (shown by the *Order* number, lowest first; links with no Order come last, A to Z) |
-| Community map | Universities (latitude/longitude) + Students |
+| Community map | Universities (latitude/longitude) + Students. The Nationalities count comes from the Nationality field (Team Survey or Students); spellings such as India and Indian count once (`lib/nationality.js`) |
 | Mentor gallery (with photos) | Mentors (Photo, Expertise, Sessions, Confirmed…) |
 | Partner tiles | Partners (upload each Logo) |
 | Committee checklist and road to launch | SC Tasks (tick *Milestone* to show on the road; *Done by* lists the universities that have finished a task) |
