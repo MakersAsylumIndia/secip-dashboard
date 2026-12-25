@@ -3,6 +3,7 @@
 const { verify, readCookie, airtable, json } = require('../../lib/util');
 const { snapshot } = require('../../lib/store');
 const { shape, progressFor, publicQuiz } = require('../../lib/schema');
+const { nationality } = require('../../lib/nationality');
 
 const days = rec => [...Array(10)].map((_, i) => !!rec[`Day ${i + 1}`]);
 const photo = att => (att && att[0] && ((att[0].thumbnails && att[0].thumbnails.large && att[0].thumbnails.large.url) || att[0].url)) || null;
@@ -37,6 +38,7 @@ exports.handler = async event => {
     // What every signed-in person may see about other students (no emails)
     const pub = x => ({
       name: x.Name || '', uni: x.University || '', country: x.Country || '', city: x.City || '',
+      nat: nationality(x.Nationality),
       team: x['Team number'] || '', sdg: x['SDG interests'] || [],
     });
 
