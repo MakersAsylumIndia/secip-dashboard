@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Maker's Asylum Foundation
 const { verify, readCookie, json } = require('../../lib/util');
-const { shared } = require('../../lib/store');
+const { shared, seed, blobOp } = require('../../lib/store');
 
 // Past SECIP cohorts. Each base needs an "Open House Submission" table, and the
 // AIRTABLE_TOKEN must have read access to the base. Override with PAST_BASES,
@@ -41,18 +41,30 @@ const isLinks = v => Array.isArray(v) && v.length && typeof v[0] === 'string' &&
 const text = v => Array.isArray(v) ? v.join(', ') : (v && typeof v === 'object' ? (v.name || '') : (v ?? ''));
 const sdgNums = v => [...new Set((Array.isArray(v) ? v : [v]).flatMap(s => String(s || '').match(/\b(1[0-7]|[1-9])\b/g) || []).map(Number))];
 
-async function loadBase([base, cohort]) {
-  let recs = null;
+// Airtable's own file links stop working after about two hours, so the page is given links to
+// this function instead: ?b=<base>&a=<attachment id>, plus &t=1 for the thumbnail.
+const fileUrl = (base, id, thumb) => `/api/past-projects?b=${base}&a=${id}${thumb ? '&t=1' : ''}`;
+// { attachment id: current Airtable links } for everything attached in a base's submissions
+const linksOf = recs => Object.fromEntries(recs.flatMap(r => Object.values(r.fields).filter(isFiles).flat())
+  .filter(a => a.id).map(a => [a.id, { url: a.url, thumb: a.thumbnails?.large?.url || '' }]));
+
+async function readBase(base) {
   for (const t of TABLES) {
-    try { recs = await get(base, t); break; }
-    catch (e) {
-      if (e.status === 404 || e.status === 422) continue;
-      console.error('Past projects', cohort, e.message);
-      // Busy or unreachable (null) is worth another try soon; no access is not.
-      return !e.status || e.status === 429 || e.status >= 500 ? null : [];
-    }
+    try { return await get(base, t); }
+    catch (e) { if (e.status !== 404 && e.status !== 422) throw e; }
   }
-  if (!recs || !recs.length) return [];
+  return [];
+}
+
+// Returns { projects, links }, or { failed: 'busy' | 'no access' }.
+async function loadBase([base, cohort]) {
+  let recs;
+  try { recs = await readBase(base); }
+  catch (e) {
+    console.error('Past projects', cohort, e.message);
+    return { failed: !e.status || e.status === 429 || e.status >= 500 ? 'busy' : 'no access' };
+  }
+  if (!recs.length) return { projects: [], links: {} };
   const keys = [...new Set(recs.flatMap(r => Object.keys(r.fields)))];
   const kName = pick(keys, /team name|project name|name of (your )?(team|project|solution|venture)|venture name|solution name/i, /^name$/i, /title/i);
   const kTeam = pick(keys, /^team( ?(number|no\.?|#))?$/i);
@@ -66,9 +78,9 @@ async function loadBase([base, cohort]) {
   if (kMem && recs.some(r => isLinks(r.fields[kMem]))) {
     try { (await get(base, 'Students')).forEach(s => { names[s.id] = s.fields.Name || s.fields['Full name'] || s.fields['Full Name'] || ''; }); } catch {}
   }
-  return recs.map(r => {
+  const projects = recs.map(r => {
     const f = r.fields;
-    const files = keys.filter(k => isFiles(f[k])).flatMap(k => f[k].map(a => ({ name: a.filename || 'File', url: a.url, type: a.type || '', thumb: a.thumbnails?.large?.url || '', col: k })));
+    const files = keys.filter(k => isFiles(f[k])).flatMap(k => f[k].map(a => ({ name: a.filename || 'File', url: fileUrl(base, a.id), type: a.type || '', thumb: a.thumbnails?.large?.url ? fileUrl(base, a.id, true) : '', col: k })));
     const deck = files.filter(a => /pitch|deck|present|slide|poster/i.test(a.name + ' ' + a.col) || /pdf|presentation|powerpoint/i.test(a.type));
     const docUrls = kDoc ? [...new Set(String(text(f[kDoc])).match(/https?:\/\/[^\s)\]>"']+/g) || [])].map(u => ({ name: 'Project documentation', url: u })) : [];
     const members = kMem ? (isLinks(f[kMem]) ? f[kMem].map(id => names[id]).filter(Boolean) : String(text(f[kMem])).split(/[,\n]/).map(s => s.trim()).filter(Boolean)) : [];
@@ -83,30 +95,74 @@ async function loadBase([base, cohort]) {
       files: [...docUrls, ...files.filter(a => !deck.includes(a)).map(({ name, url }) => ({ name, url }))],
     };
   }).filter(p => p.problem || p.solution);
+  return { projects, links: linksOf(recs) };
 }
 
-// Attachment links from Airtable expire after a couple of hours, so the list is kept for
-// 1 hour (in the shared cache, so the 12 cohort bases are read once, not once per visitor).
-// If Airtable was busy for a cohort (null), show its last good copy while that is under
-// 90 minutes old, and try again in 5 minutes.
-const HOUR = 36e5, KEEP_MS = 1.5 * HOUR, RETRY_MS = 5 * 60 * 1000;
+// Past cohorts are finished, so each one is read again only once a month. If Airtable was busy
+// for a cohort, its last good copy is shown and it is tried again in 10 minutes; a base the
+// token cannot open is tried again the next day.
+const MINUTE = 60 * 1000, DAY = 24 * 60 * MINUTE, MONTH = 30 * DAY;
+const RETRY = { busy: 10 * MINUTE, 'no access': DAY };
 
-async function loadAll(prev) {
+const loadAll = event => async prev => {
   const now = Date.now(), list = bases(), byBase = {}, old = (prev && prev.byBase) || {};
-  const loaded = await Promise.all(list.map(b => loadBase(b).catch(e => { console.error('Past projects', b[1], e.message); return []; })));
-  list.forEach(([base], i) => {
-    byBase[base] = loaded[i] ? { at: now, data: loaded[i] } : old[base] && now - old[base].at < KEEP_MS ? old[base] : { at: 0, data: [] };
+  await Promise.all(list.map(async b => {
+    const id = b[0];
+    if (old[id] && old[id].next > now) { byBase[id] = old[id]; return; }
+    const r = await loadBase(b).catch(e => { console.error('Past projects', b[1], e.message); return { failed: 'busy' }; });
+    if (r.failed) { byBase[id] = { data: (old[id] && old[id].data) || [], next: now + RETRY[r.failed] }; return; }
+    byBase[id] = { data: r.projects, next: now + MONTH };
+    await seed(event, `past/links/${id}`, r.links);
+  }));
+  return { value: { byBase }, ttl: Math.max(MINUTE, Math.min(...list.map(([id]) => byBase[id].next)) - now) };
+};
+
+// Current Airtable links for one base's files. Read again (one or two calls) only when someone
+// opens a file and the last ones are over 90 minutes old.
+const links = async (event, base) => (await shared(event, `past/links/${base}`, {
+  maxAge: 90 * MINUTE, staleAge: 110 * MINUTE, load: async () => ({ value: linksOf(await readBase(base)) }),
+})).value;
+
+// Thumbnails are small, so each is copied into the site's private storage the first time it is
+// shown and never fetched from Airtable again. Files can be large: those open from Airtable.
+const MAX_THUMB = 1024 * 1024;
+async function file(event, { b, a, t }) {
+  if (!bases().some(([id]) => id === b) || !/^att\w{14}$/.test(a || '')) return json(404, { error: 'not-found' });
+  const picture = ({ type, data }) => ({
+    statusCode: 200, isBase64Encoded: true, body: data,
+    headers: { 'Content-Type': type, 'Cache-Control': 'private, max-age=2592000, immutable' },
   });
-  return { value: { projects: list.flatMap(([base]) => byBase[base].data), byBase }, ttl: loaded.includes(null) ? RETRY_MS : HOUR };
+  const key = `past/thumb/${a}`;
+  if (t) {
+    const saved = await blobOp(event, store => store.get(key, { type: 'json' }));
+    if (saved.ok && saved.value) return picture(saved.value);
+  }
+  const link = (await links(event, b))[a];
+  if (!link) return json(404, { error: 'not-found' });
+  if (t && link.thumb) {
+    const r = await fetch(link.thumb), type = (r.headers.get('content-type') || '').split(';')[0];
+    const bytes = r.ok && /^image\/(png|jpe?g|webp|gif)$/.test(type) ? Buffer.from(await r.arrayBuffer()) : null;
+    if (bytes && bytes.length <= MAX_THUMB) {
+      const saved = { type, data: bytes.toString('base64') };
+      await blobOp(event, store => store.setJSON(key, saved));
+      return picture(saved);
+    }
+  }
+  return { statusCode: 302, headers: { Location: (t && link.thumb) || link.url, 'Cache-Control': 'private, no-store' }, body: '' };
 }
 
 exports.handler = async event => {
   const s = verify(readCookie(event.headers));
   if (!s || s.t !== 'session') return json(401, { error: 'signed-out' });
+  const q = event.queryStringParameters || {};
+  if (q.a) {
+    try { return await file(event, q); }
+    catch (err) { if (!err.busy) console.error(err); return json(503, { error: 'This file could not be opened just now. Please try again in a minute.' }); }
+  }
   try {
-    const { value } = await shared(event, 'past-projects', { maxAge: HOUR, staleAge: KEEP_MS, load: loadAll });
+    const { value } = await shared(event, 'past/list', { maxAge: MONTH, staleAge: 12 * MONTH, load: loadAll(event) });
     // The browser may reuse the list for 10 minutes, so moving between pages doesn't call this again.
-    return json(200, { projects: value.projects }, { 'Cache-Control': 'private, max-age=600' });
+    return json(200, { projects: bases().flatMap(([id]) => (value.byBase[id] || { data: [] }).data) }, { 'Cache-Control': 'private, max-age=600' });
   } catch (err) {
     if (!err.busy) console.error(err);
     return json(200, { projects: [] }); // not cached by the browser, so the next visit tries again

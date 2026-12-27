@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Maker's Asylum Foundation
 const { sign, escapeHtml, json, siteUrl } = require('../../lib/util');
-const { snapshot, allowLink } = require('../../lib/store');
+const { withPerson, allowLink } = require('../../lib/store');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -16,14 +16,14 @@ exports.handler = async event => {
 
   try {
     // Looked up in the shared snapshot, so a whole cohort signing in costs Airtable nothing extra.
-    const find = T => ({
-      sc: T['Steering Committee'].find(x => (x.Email || '').trim().toLowerCase() === email),
-      student: T.Students.find(x => (x['Email address'] || '').trim().toLowerCase() === email),
-    });
-    let who = find((await snapshot(event)).value);
-    if (!who.sc && !who.student) who = find((await snapshot(event, { since: Date.now() - 5000 })).value);
-    const role = who.sc ? 'sc' : who.student ? 'student' : null;
-    if (!role) return done;
+    const find = T => {
+      const sc = T['Steering Committee'].find(x => (x.Email || '').trim().toLowerCase() === email);
+      const student = T.Students.find(x => (x['Email address'] || '').trim().toLowerCase() === email);
+      return sc || student ? { sc, student } : null;
+    };
+    const { who } = await withPerson(event, find, { only: ['people'] });
+    if (!who) return done;
+    const role = who.sc ? 'sc' : 'student';
     // Two links per half hour per address is plenty; more than that is a mistake or a nuisance.
     if (!(await allowLink(event, email))) { console.warn('Sign-in link limit reached for one address'); return done; }
 

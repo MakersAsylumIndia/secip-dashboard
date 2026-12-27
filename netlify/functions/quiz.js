@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Maker's Asylum Foundation
 const { verify, readCookie, json } = require('../../lib/util');
-const { snapshot } = require('../../lib/store');
+const { snapshot, patchSnapshot } = require('../../lib/store');
 const { QUIZ_RESULTS } = require('../../lib/schema');
 
 // Marks one Assessment 1A lesson quiz. The correct answers never leave the server: the
@@ -20,7 +20,7 @@ exports.handler = async event => {
   if (!Number.isInteger(lesson) || lesson < 1 || lesson > 50) return json(400, { error: 'bad-lesson' });
 
   try {
-    const { value: T } = await snapshot(event);
+    const { value: T } = await snapshot(event, { only: ['people', 'content'] });
     const questions = (T.Quiz || {})[lesson] || [];
     if (!questions.length) return json(404, { error: 'no-quiz' });
     const student = T.Students.find(x => same(x['Email address'], s.email));
@@ -38,7 +38,10 @@ exports.handler = async event => {
         Lesson: `Lesson ${lesson}`, Score: score, 'Out of': questions.length, Passed: passed, Submitted: new Date().toISOString(),
       };
       const w = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${process.env.AIRTABLE_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ records: [{ fields }], typecast: true }) });
-      if (w.ok) out.saved = true;
+      if (w.ok) {
+        out.saved = true;
+        if (passed) await patchSnapshot(event, 'live', L => { const S = L.Submissions; if (S && S.lessons) S.lessons.push({ email: s.email, n: lesson }); });
+      }
       else console.error(`Saving a quiz attempt: Airtable returned ${w.status}`);
     }
     return json(200, out);
