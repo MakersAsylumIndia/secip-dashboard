@@ -1,6 +1,6 @@
 # SECIP 2027 dashboards
 
-One website with two views. Students and steering committee members sign in with their email (a one-time link, no passwords), and the site shows them the right dashboard. Everything comes live from the **SECIP Jan 2027** Airtable base, so editing Airtable updates the site within a minute or two.
+One website with two views. Students and steering committee members sign in with their email (a one-time link, no passwords), and the site shows them the right dashboard. Everything comes live from the **SECIP Jan 2027** Airtable base, so editing Airtable updates the site by itself (see *Speed and Airtable limits* for how soon).
 
 ## What you need (all have free tiers)
 
@@ -109,7 +109,22 @@ The title and description in the preview come from the `og:` tags at the top of 
 
 ## Speed and Airtable limits
 
-Airtable allows 5 requests a second per base, and a whole cohort opening the dashboard at the same minute would go past that. So the site reads the tables once, keeps that snapshot for a minute in [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/) (private storage that comes with the site, nothing to set up), and serves everyone from it. An edit in Airtable therefore takes a minute or two to show. Past projects are kept for an hour.
+Airtable limits both speed (5 requests a second per base) and volume (on the Free plan, 1,000 API calls a month for the whole workspace). Reading one table is one call for every 100 records, so the site reads as little as it can and keeps the result in [Netlify Blobs](https://docs.netlify.com/build/data-and-storage/netlify-blobs/) (private storage that comes with the site, nothing to set up). Everyone is served from that copy, and Airtable is only read when someone visits and the copy is out of date:
+
+| What | Read again after |
+|---|---|
+| Agenda, Important Links, Updates, SC Tasks, and students' submissions | 10 minutes |
+| Students, Team Survey and Steering Committee (including teams and attendance) | 1 hour |
+| Mentors, Partners, Universities, assessments, lessons and quiz questions | 1 hour |
+| Past projects | 30 days |
+
+**An edit that can't wait:** a committee member can choose **Refresh from Airtable** in the sidebar. It reads all the tables at once (about 20 calls) and everyone sees the result.
+
+**Someone just added to Airtable** can sign in without waiting for the hour: an unknown email makes the site read the people tables again, at most once every 10 minutes for everybody together.
+
+If Airtable can't be reached, or the monthly limit is used up, the last copy is shown for up to a week, though pictures may stop loading. To change the timings, edit `TIERS` in `lib/store.js`.
+
+`npm test` checks how many calls each situation costs, using a pretend Airtable.
 
 If Netlify Blobs is ever unavailable, the functions fall back to reading Airtable directly. To check which path served a page, look at the `X-Data-Source` response header of `/api/me`: `memory` or `shared` (cache), `airtable` (this request refreshed it), or `stale` (an older copy, because a refresh was under way or Airtable could not be reached).
 
@@ -121,7 +136,7 @@ If Netlify Blobs is ever unavailable, the functions fall back to reading Airtabl
 ## Past projects gallery
 
 Students (and the committee) get a **Past projects** page and a "Past projects on your goals" card on Home.
-It reads each previous cohort's **Open House Submission** table directly from Airtable, so nothing is copied.
+It reads each previous cohort's **Open House Submission** table from Airtable. The text and small thumbnails are kept in the site's private storage; full files always open from Airtable.
 
 For it to work, the Airtable token in `AIRTABLE_TOKEN` must have **data.records:read** access to every
 past SECIP base, not just SECIP Jan 2027. Any base the token can't read is skipped quietly.
@@ -131,7 +146,7 @@ environment variable like `appXXXX:July 2027,appYYYY:Jan 2028` to override):
 July 2026, Jan 2026, June 2025, Jan 2025, July 2024, Jan 2024, July 2023, Jan 2023, July 2022, Jan 2022, July 2021, Jan 2021.
 
 Columns are found by name (team name, problem, solution, SDG, team members, slides/poster, documentation link),
-so slightly different layouts in older cohorts still work. Results are cached for an hour.
+so slightly different layouts in older cohorts still work. Each cohort is read again once a month.
 
 ## Code of conduct
 

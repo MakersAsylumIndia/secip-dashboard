@@ -287,7 +287,7 @@ dialog.ppd h3{margin:16px 0 4px;font-size:15px}
 // ---------- helpers ----------
 const $ = s => document.querySelector(s);
 const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl = u => /^https?:\/\//i.test(u || '') ? h(u) : '#';
+const safeUrl = u => /^(https?:\/\/|\/api\/past-projects\?)/i.test(u || '') ? h(u) : '#';
 const ini = n => String(n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
 const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
 const todayISO = () => new Date().toLocaleDateString('en-CA');
@@ -496,8 +496,16 @@ const mapStats = D => { const c = new Set(D.students.map(s => s.nat).filter(Bool
 // ---------- navigation ----------
 // Committee members can look at the student dashboard and come back. The choice is remembered on this device.
 document.addEventListener('click', e => { const a = e.target.closest('[data-view]'); if (!a) return; e.preventDefault(); store.set('view', a.dataset.view); history.replaceState(null, '', '/'); location.reload(); });
+document.addEventListener('click', async e => {
+  const a = e.target.closest('[data-refresh]'); if (!a) return;
+  e.preventDefault(); if (a.dataset.busy) return;
+  a.dataset.busy = '1'; a.textContent = 'Refreshing…';
+  let r = null; try { r = await fetch('/api/refresh', { method: 'POST', credentials: 'same-origin' }); } catch {}
+  if (r && (r.ok || r.status === 401)) { location.reload(); return; }
+  a.textContent = 'Airtable is busy. Try again in a minute'; delete a.dataset.busy;
+});
 function shell(D, pages, title) {
-  $('#nav').innerHTML = `<div class="logo">SECIP 2027</div><div class="who">${h(title)}</div>${pages.map(p => `<button type="button" data-p="${p.id}">${h(p.label)}</button>`).join('')}${D.canSwitch ? `<a class="out swap" href="#" data-view="${D.role === 'sc' ? 'student' : 'sc'}">${D.role === 'sc' ? 'See the student view' : 'Back to committee view'}</a>` : ''}<a class="out" href="/api/logout">Sign out</a>`;
+  $('#nav').innerHTML = `<div class="logo">SECIP 2027</div><div class="who">${h(title)}</div>${pages.map(p => `<button type="button" data-p="${p.id}">${h(p.label)}</button>`).join('')}${D.canSwitch ? `<a class="out swap" href="#" data-view="${D.role === 'sc' ? 'student' : 'sc'}">${D.role === 'sc' ? 'See the student view' : 'Back to committee view'}</a>` : ''}${D.role === 'sc' ? '<a class="out" href="#" data-refresh role="button" title="Airtable edits show within 10 minutes (people, mentors and lessons within an hour). Use this when an edit can’t wait.">Refresh from Airtable</a>' : ''}<a class="out" href="/api/logout">Sign out</a>`;
   const show = id => {
     const p = pages.find(x => x.id === id) || pages[0];
     $('#nav').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.p === p.id ? 'page' : 'false'));

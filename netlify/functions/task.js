@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Maker's Asylum Foundation
 const { verify, readCookie, json } = require('../../lib/util');
-const { snapshot } = require('../../lib/store');
+const { snapshot, patchSnapshot } = require('../../lib/store');
 
 // Ticks a lead-up task for the signed-in committee member's university, by adding the
 // university to (or removing it from) the task's "Done by" field in Airtable.
@@ -19,7 +19,7 @@ exports.handler = async event => {
 
   try {
     // The university always comes from the member's own record, never from the request.
-    const { value: T } = await snapshot(event);
+    const { value: T } = await snapshot(event, { only: ['people'] });
     const member = T['Steering Committee'].find(x => (x.Email || '').trim().toLowerCase() === s.email);
     if (!member) return json(401, { error: 'signed-out' });
     const uni = (member.University || '').trim();
@@ -37,7 +37,10 @@ exports.handler = async event => {
     const w = await fetch(url, { method: 'PATCH', headers, body: JSON.stringify({ fields: { 'Done by': after }, typecast: true }) });
     if (w.status === 401 || w.status === 403) return json(403, { error: 'read-only' });
     if (!w.ok) throw new Error(`Airtable write returned ${w.status}`);
-    return json(200, { ok: true, doneBy: (await w.json()).fields['Done by'] || [] });
+    const doneBy = (await w.json()).fields['Done by'] || [];
+    // So the tick still shows when anyone reloads, without reading Airtable again
+    await patchSnapshot(event, 'live', L => { const t = (L['SC Tasks'] || []).find(x => x.id === id); if (t) t['Done by'] = doneBy; });
+    return json(200, { ok: true, doneBy });
   } catch (err) {
     if (err.busy) return json(503, { error: 'busy' });
     console.error(err);
